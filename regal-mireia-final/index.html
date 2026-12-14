@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icona-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#2f8f84">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Món de Mireia">
+<title>Per a la tieta Mireia</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<section id="acces" class="pantalla">
+  <h2>Hi ha un regal per a tu 🎁</h2>
+  <form id="form-acces">
+    <label for="clau">Escriu la contrasenya</label>
+    <input id="clau" type="password" required autocomplete="current-password">
+    <button class="boto">Obre el regal</button>
+    <p id="error-acces" role="alert"></p>
+  </form>
+</section>
+
+<section id="benvinguda" class="pantalla" hidden>
+  <button class="tancar" id="anar-mapa" aria-label="Tanca i ves al mapa">✕</button>
+  <h1>Molt Bon Nadal Tieta Mireia!</h1>
+  <p>Espero que aquest regal t'agradi i et sigui un bon acompanyant. Fes clic sobre el gos de sota per més informació!</p>
+  <button id="gos" aria-label="Més informació"><img src="assets/gos.png" alt="Gos llop txecoslovac" width="260"></button>
+</section>
+
+<main id="mapa" hidden>
+  <div id="globus"></div>
+  <button id="tornar" class="boto petit">💌 Felicitació</button>
+  <p id="avis" role="status">Carregant el món…</p>
+  <p id="etiqueta" hidden></p>
+  <button id="boto-estadistiques" aria-label="Estadístiques">📊</button>
+  <button id="filtres-actius" hidden></button>
+  <button id="boto-cerca" aria-label="Cerca">🔍</button>
+  <button id="boto-ull" aria-label="Mostra o amaga els pins" aria-pressed="false">👁️</button>
+  <button id="boto-pin" aria-label="Afegeix un pin" aria-pressed="false">📍</button>
+</main>
+
+<dialog id="dialeg"><button class="tancar" aria-label="Tanca">✕</button><div id="contingut"></div></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/carta.js"></script>
+<script src="js/cartes.js"></script>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
