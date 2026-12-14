@@ -18,6 +18,8 @@ const passaFiltre = f => {
     && (!filtre.estat || (eu && (filtre.estat === "vist" ? f.vist : !f.vist)))
     && norm(filtre.text).split(/\s+/).filter(Boolean).every(m => pallola.includes(m));
 };
+// colors de cada regne: [color fort, color suau]
+const REGNE_COLOR = { Animalia: ["#8b5a2b", "#ecd9c4"], Plantae: ["#2f9e44", "#d9f1de"], Fungi: ["#d4b978", "#fbf2da"], Protista: ["#868e96", "#e7e9ec"] };
 const filtresActius = () => Object.values(filtre).filter(Boolean).length;
 const mostrar = id => ["acces", "benvinguda", "mapa"].forEach(x => $("#" + x).hidden = x !== id);
 const avis = t => $("#avis").textContent = t;
@@ -101,7 +103,7 @@ $("#form-acces").onsubmit = async e => {
   catch { $("#error-acces").textContent = "No s'ha pogut entrar. Revisa la contrasenya i la connexió."; }
 };
 if (!CONFIG.demanarContrasenya) mostrar("benvinguda");
-else Magatzem.jaDins().then(dins => dins && mostrar("benvinguda"));
+else Magatzem.jaDins().then(dins => dins && mostrar("benvinguda")); // si ja ha entrat abans, no es torna a demanar la contrasenya
 
 $("#gos").onclick = () => {
   const v = CONFIG.video, text = CARTA.map(p => p === "" ? node("div", { className: "espai" }) : node("p", { textContent: p, className: p.startsWith("*") ? "nota" : p === "💚" ? "cor" : p.startsWith("- ") ? "signatura" : "" }));
@@ -174,14 +176,11 @@ function fesLectura(f) {
     p.append("Estat de l'albirament:", fila);
     dades.append(p);
   }
-  const cap = node("div", { className: "cap" });
-  if (f.imatge) {
-    const img = node("img", { src: f.imatge, alt: f.nom || "" }); // sempre 3:4 i de la mateixa mida
-    cap.append(img);
-  }
-  cap.append(dades);
   const lectura = node("div", { className: "lectura" });
-  lectura.append(node("h2", { textContent: f.nom }), cap, node("p", { textContent: f.text || "" }));
+  lectura.append(node("h2", { textContent: f.nom }));
+  // la imatge (sempre 3:4 i de la mateixa mida) queda a l'esquerra i el text l'envolta: sota la imatge torna a començar a l'esquerra
+  if (f.imatge) lectura.append(node("img", { src: f.imatge, alt: f.nom || "" }));
+  lectura.append(dades, node("p", { textContent: f.text || "" }));
   if (/^https?:\/\//i.test(f.web || "")) lectura.append(node("a", { href: f.web, target: "_blank", rel: "noopener", textContent: "Més informació: " + new URL(f.web).hostname }));
   return [lectura, node("button", { className: "boto editar", textContent: "Editar carta", onclick: () => formulari(f) })];
 }
@@ -220,7 +219,7 @@ const nomEn = f => { try { return f.iso && new Intl.DisplayNames(["en"], { type:
 $("#boto-cerca").onclick = () => {
   if (!món) return;
   const entrada = node("input", { type: "search", placeholder: "Escriu el que vulguis…", autocomplete: "off", value: filtre.text });
-  const controls = node("div", { className: "filtres" }), resum = node("p", { className: "resum" }), llista = node("div", { className: "resultats" });
+  const llegenda = node("div", { className: "llegenda" }), controls = node("div", { className: "filtres" }), resum = node("p", { className: "resum" }), llista = node("div", { className: "resultats" });
   const desplegable = (etiqueta, k, opcions, grups) => {
     const sel = node("select");
     sel.append(new Option("Tots", ""));
@@ -246,10 +245,13 @@ $("#boto-cerca").onclick = () => {
       desplegable("Domini", "domini", Object.keys(DOMINIS).map(d => [d, d])),
       desplegable(filtre.domini && filtre.domini !== "Eukarya" ? "Metabolisme" : filtre.domini ? "Regne" : "Regne o metabolisme", "sub", null, subs),
       desplegable("Estat de l'albirament", "estat", [["vist", "Vist"], ["novist", "No vist, encara"]]));
+    llegenda.replaceChildren(...Object.entries(REGNE_COLOR).map(([r, [fort, suau]]) => node("button", {
+      className: "xip" + (filtre.sub === r ? " activa" : ""), textContent: r, style: `background:${suau};border-color:${fort}`,
+      onclick: () => { filtre.domini = "Eukarya"; filtre.sub = filtre.sub === r ? "" : r; pinta(); } })));
     const trobades = fitxes.filter(passaFiltre);
     resum.textContent = `${trobades.length} ${trobades.length === 1 ? "carta" : "cartes"}`;
     llista.replaceChildren(...(trobades.length
-      ? trobades.map(f => node("button", { className: "resultat", textContent: `${f.nom} · ${nomPais(f)}`,
+      ? trobades.map(f => node("button", { className: "resultat", textContent: `${f.nom} · ${nomPais(f)}`, style: REGNE_COLOR[f.regne] ? `background:${REGNE_COLOR[f.regne][1]};border-left:7px solid ${REGNE_COLOR[f.regne][0]}` : "",
           onclick: () => { dialeg.close(); if (!pinsVisibles) veurePins(true); volaA(f); } }))
       : [node("p", { textContent: "No hi ha cap carta amb aquests filtres." })]));
     pintar();
@@ -260,7 +262,7 @@ $("#boto-cerca").onclick = () => {
     node("button", { className: "boto", textContent: "Veure el món", onclick: () => { dialeg.close(); if (filtresActius() && !pinsVisibles) veurePins(true); } }),
     node("button", { className: "boto perill", textContent: "Esborra filtres", onclick: () => { Object.keys(filtre).forEach(k => filtre[k] = ""); entrada.value = ""; pinta(); } }));
   pinta();
-  obrir(node("h2", { textContent: "Cerca i filtres" }), entrada, controls, resum, accions, llista);
+  obrir(node("h2", { textContent: "Cerca i filtres" }), entrada, llegenda, controls, resum, accions, llista);
 };
 
 // ---------- Estadístiques
@@ -287,9 +289,9 @@ $("#boto-estadistiques").onclick = () => {
   obrir(node("h2", { textContent: "Estadístiques" }), resum,
     barres("Albirats (domini Eukarya)", [["Vistos", vistes, "#2f9e44"], ["No vistos, encara", eu.length - vistes, "#9aa5a3"]]),
     barres("Per domini", Object.keys(DOMINIS).map(d => [d, fitxes.filter(f => domiDe(f) === d).length])),
-    barres("Per regne o metabolisme", compta(fitxes, subDe)),
+    barres("Per regne o metabolisme", compta(fitxes, subDe).map(([n, v]) => [n, v, REGNE_COLOR[n]?.[0]])),
     barres("Per continent", compta(fitxes, f => CONTINENTS[f.continent]?.[0]).map(([n, v]) => [n, v, Object.values(CONTINENTS).find(c => c[0] === n)[1]])),
-    barres("Per país", compta(fitxes, nomPais)));
+    barres("Per país", compta(fitxes, f => f.pais)));
 };
 
 // ---------- Formulari de creació i edició

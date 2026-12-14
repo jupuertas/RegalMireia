@@ -88,7 +88,7 @@ function ubicar(lat, lng) {
 let globus, interactuant = false, permetGir = true, espera;
 const marques = new Set();
 
-const PIN_SVG = '<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true"><path d="M16 39C16 39 3 26 3 15a13 13 0 0 1 26 0c0 11-13 24-13 24z" stroke="#fff" stroke-width="2.5"/><text x="16" y="15.5" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif"></text></svg>';
+const PIN_SVG = '<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true"><path d="M16 39C16 39 3 26 3 15a13 13 0 0 1 26 0c0 11-13 24-13 24z" stroke="#fff" stroke-width="2.5"/><text x="16" y="15.5" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif"></text><g class="pota" fill="#111" style="display:none"><ellipse cx="16" cy="19.2" rx="4.4" ry="3.5"/><circle cx="10.6" cy="14.4" r="2"/><circle cx="14" cy="11" r="2"/><circle cx="18" cy="11" r="2"/><circle cx="21.4" cy="14.4" r="2"/></g></svg>';
 
 function estilMarca(m) {
   const f = m._f, b = m.firstChild;
@@ -96,7 +96,9 @@ function estilMarca(m) {
   const camí = b.querySelector("path");
   camí.setAttribute("fill", CONTINENTS[f.continent][1]);
   camí.setAttribute("stroke", f.vist && (f.domini || "Eukarya") === "Eukarya" ? "#3fd35f" : "#fff");
-  b.querySelector("text").textContent = f.esborrany ? "➕" : f.grup ? "🤍" : icona(f);
+  const ic = f.esborrany ? "➕" : f.grup ? "🤍" : icona(f), pota = ic === "🐾";
+  b.querySelector(".pota").style.display = pota ? "" : "none"; // les potes es dibuixen en negre
+  b.querySelector("text").textContent = pota ? "" : ic;
   b.classList.toggle("grup", Boolean(f.grup));
   b.classList.toggle("esborrany", Boolean(f.esborrany));
   b.setAttribute("aria-label", f.nom || "Pin nou");
